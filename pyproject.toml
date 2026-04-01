@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "outpost"
+version = "0.1.0"
+description = "WebUI for multi-agent AI crews — command center for Hermes Agent"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Emtesseract", email = "hello@emtesseract.com"},
+]
+keywords = ["ai", "agents", "multi-agent", "crew", "hermes", "gradio", "webui"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "gradio>=5.0.0",
+    "httpx>=0.27.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.9.0",
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+outpost = "outpost.cli:cli"
+
+[project.urls]
+Homepage = "https://github.com/mamercad/outpost"
+Repository = "https://github.com/mamercad/outpost"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
