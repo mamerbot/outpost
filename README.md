@@ -45,22 +45,26 @@ pip install -e .
 
 ```bash
 cp .env.example .env
-# Edit .env — set HERMES_ENDPOINT (default: http://localhost:8000)
+# Edit .env — HERMES_ENDPOINT must point at an OpenAI-compatible /v1 backend
+# Example Hermes API server: http://127.0.0.1:8642/v1
+# Example cursor-cosplay:    http://127.0.0.1:8765/v1
+# If the backend requires bearer auth, set HERMES_API_KEY too
+# Optional: set OUTPOST_USERNAME / OUTPOST_PASSWORD for basic auth
 ```
 
 ### 3. Run locally
 
 ```bash
-outpost serve --port 8080
-# Open http://localhost:8080
+uv run outpost serve --host 127.0.0.1 --port 7860
+# Open http://127.0.0.1:7860
 ```
 
-### 4. Expose via Tailscale Funnel
+### 4. Expose privately over Tailscale
 
 ```bash
-tailscale funnel 8080
-tailscale funnel status
-# Share the ts.net URL with your tailnet
+tailscale serve 7860
+tailscale serve status
+# Open the ts.net URL from another device on your tailnet
 ```
 
 ### Tailscale Funnel Setup
@@ -151,23 +155,23 @@ systemctl --user status outpost
 tailscale funnel status
 ```
 
-#### Funnel Gotchas
+#### Tailscale Gotchas
 
-- **ACLs are immediate** — changes apply within seconds, no grace period
-- **Hostname changes break TLS** — if your Tailscale hostname changes, re-run `tailscale funnel 8080`
-- **Funnel is HTTPS-only** — the public URL requires HTTPS; local `http://localhost:8080` works for dev
-- **One port per host** — you can only funnel one port directly (use `--bg` flag for more)
-- **Funnel binds all interfaces** — port 8080 is reachable on all IPs (but ACLs control access)
+- **Use `tailscale serve` for private testing** — it stays on your tailnet
+- **Use `tailscale funnel` only when you intentionally want public internet exposure**
+- **Hostname changes break TLS/public URLs** — if your Tailscale hostname changes, re-run the relevant serve/funnel command
+- **Keep Outpost bound to localhost** — let Tailscale be the only ingress
+- **Enable app auth before sharing** — set `OUTPOST_USERNAME` and `OUTPOST_PASSWORD`
 
 ## Security
 
 **Read this before exposing to the internet.**
 
-Outpost is designed for exposure on a private tailnet. Before running `tailscale funnel`:
+For personal testing, prefer:
 
-1. **Use Tailscale ACLs** to control who can reach your Outpost
-2. **Enable auth** — at minimum, Tailscale identity verification
-3. **Run sandboxed** — the agent process runs as a non-root user with `bubblewrap`
+1. `tailscale serve` instead of Funnel
+2. `OUTPOST_USERNAME` / `OUTPOST_PASSWORD` enabled
+3. localhost binding (`--host 127.0.0.1`)
 
 The agent process has your server's permissions. An unauthenticated, unsandboxed agent exposed to the internet is a catastrophe. See [SECURITY.md](SECURITY.md) for full guidance.
 
